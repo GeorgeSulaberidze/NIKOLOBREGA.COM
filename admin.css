@@ -9,3 +9,6 @@
 
 @media(max-width:520px){.category-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center}.category-actions .category-move{width:auto;min-width:74px;padding:0 8px;font-size:12px}}
 
+
+@font-face{font-family:"BPG Web 002 Caps";src:url("fonts/bpg-web-002-caps-86219167.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF}
+:root{font-family:"BPG Web 002 Caps",Arial,"Noto Sans Georgian",sans-serif}

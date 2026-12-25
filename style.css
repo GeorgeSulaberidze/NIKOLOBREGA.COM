@@ -1,10 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=Spartan:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
+@font-face {
+  font-family: "BPG Web 002 Caps";
+  src: url("fonts/bpg-web-002-caps-86219167.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+10A0-10FF, U+1C90-1CBF;
+}
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "Spartan", sans-serif;
+  font-family: "Spartan", "BPG Web 002 Caps", sans-serif;
   color: #ffffff;
   background-color: #000;
 }
@@ -128,6 +137,28 @@ body {
   font: 16px;
   color: #ffffff;
 
+}
+
+#navbar .language-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: #aaa;
+}
+
+#navbar .language-switch button {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+#navbar .language-switch button.is-selected {
+  color: #c9a96e;
+  font-weight: 700;
 }
 
 #navbar li a:hover,

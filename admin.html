@@ -58,8 +58,12 @@
         </label>
       </div>
       <label class="field">
-        <span>პროდუქტის აღწერა</span>
-        <textarea id="description" rows="6" maxlength="4000" placeholder="მიუთითეთ პროდუქტის აღწერა ნებისმიერ ენაზე..." required></textarea>
+        <span>პროდუქტის აღწერა — ქართული</span>
+        <textarea id="description-ka" rows="6" maxlength="4000" placeholder="აღწერა ქართულად"></textarea>
+      </label>
+      <label class="field">
+        <span>Product description — English</span>
+        <textarea id="description-en" rows="6" maxlength="4000" placeholder="Description in English"></textarea>
       </label>
       
 
@@ -97,7 +101,8 @@
         <form id="edit-form" hidden>
           <label class="field"><span>სახელი</span><input id="edit-name" maxlength="60" required></label>
           <label class="field"><span>ფასი (GEL)</span><input id="edit-price" type="number" min="0" step="0.01" required></label>
-          <label class="field"><span>აღწერა</span><textarea id="edit-description" rows="5" maxlength="4000"></textarea></label>
+          <label class="field"><span>აღწერა — ქართული</span><textarea id="edit-description-ka" rows="5" maxlength="4000" placeholder="აღწერა ქართულად"></textarea></label>
+          <label class="field"><span>Description — English</span><textarea id="edit-description-en" rows="5" maxlength="4000" placeholder="Description in English"></textarea></label>
           <div class="field">
             <span>ფოტოები <small>ახალი ფოტოების არჩევა ჩაანაცვლებს არსებულებს</small></span>
             <label class="upload" for="edit-photos">

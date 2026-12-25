@@ -42,6 +42,28 @@
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
+  const combineDescriptions = (ka = '', en = '') => [ka.trim(), en.trim()].filter(Boolean).join('\n\n');
+  function splitLegacyDescription(value = '') {
+    const result = { ka: [], en: [] };
+    String(value).trim().split(/\n\s*\n+/).filter(Boolean).forEach(block => {
+      const hasGeorgian = /[\u10A0-\u10FF\u1C90-\u1CBF]/.test(block);
+      const hasEnglish = /[A-Za-z]/.test(block);
+      if (hasGeorgian && hasEnglish) {
+        block.split(/\n+/).filter(Boolean).forEach(line => {
+          (/[\u10A0-\u10FF\u1C90-\u1CBF]/.test(line) ? result.ka : result.en).push(line.trim());
+        });
+      } else {
+        result[hasGeorgian ? 'ka' : 'en'].push(block.trim());
+      }
+    });
+    return { ka: result.ka.join('\n\n'), en: result.en.join('\n\n') };
+  }
+  function getProductDescriptions(product) {
+    if (typeof product.descriptionKa === 'string' || typeof product.descriptionEn === 'string') {
+      return { ka: product.descriptionKa || '', en: product.descriptionEn || '' };
+    }
+    return splitLegacyDescription(product.description || '');
+  }
 
   async function optimizeImage(file) {
     if (!window.createImageBitmap || !HTMLCanvasElement.prototype.toBlob) return file;
@@ -203,7 +225,8 @@
     });
     template.querySelector('.single-pro-details h6').textContent = ` Home / ${product.name}`;
     template.querySelector('.single-pro-details h2').textContent = `${product.price}GEL`;
-    const description = escapeHtml(product.description || '').replace(/\n/g, '<br>');
+    const descriptions = getProductDescriptions(product);
+    const description = escapeHtml(combineDescriptions(descriptions.ka, descriptions.en)).replace(/\n/g, '<br>');
     template.querySelector('.single-pro-details span').innerHTML = description;
     return `<!DOCTYPE html>\n${template.documentElement.outerHTML}`;
   }
@@ -582,7 +605,9 @@
     editForm.hidden = false;
     document.querySelector('#edit-name').value = editingProduct.name || '';
     document.querySelector('#edit-price').value = editingProduct.price ?? '';
-    document.querySelector('#edit-description').value = editingProduct.description || '';
+    const descriptions = getProductDescriptions(editingProduct);
+    document.querySelector('#edit-description-ka').value = descriptions.ka;
+    document.querySelector('#edit-description-en').value = descriptions.en;
     document.querySelector('#edit-product-meta').textContent = `${editingProduct.category} · ${editingProduct.slug}`;
     editFiles = []; editImages = [...(editingProduct.images || [])]; editPhotos.value = ''; editMessage.className = 'message';
     updateEditLock();
@@ -591,7 +616,7 @@
 
   function updateEditLock() {
     const locked = !tokenInput.value.trim();
-    ['#edit-name', '#edit-price', '#edit-description', '#edit-photos', '#save-edit', '#delete-product']
+    ['#edit-name', '#edit-price', '#edit-description-ka', '#edit-description-en', '#edit-photos', '#save-edit', '#delete-product']
       .forEach(selector => { const control = document.querySelector(selector); if (control) control.disabled = locked; });
     if (editingProduct && locked) setEditMessage('კორექტირებისთვის ჯერ შეიყვანეთ GitHub token.', 'info');
     else if (editMessage.classList.contains('info')) editMessage.className = 'message';
@@ -657,6 +682,11 @@
       if (!token) throw new Error('ჯერ შეიყვანეთ GitHub token.');
       const name = document.querySelector('#edit-name').value.trim();
       const price = document.querySelector('#edit-price').value.trim();
+      const descriptions = {
+        ka: document.querySelector('#edit-description-ka').value.trim(),
+        en: document.querySelector('#edit-description-en').value.trim(),
+      };
+      if (!descriptions.ka && !descriptions.en) throw new Error('შეიყვანეთ აღწერა ქართულად ან ინგლისურად.');
       if (!name || !price) throw new Error('შეავსეთ პროდუქტის სახელი და ფასი.');
       if (editFiles.length && (editFiles.length < 1 || editFiles.length > 4)) throw new Error('აირჩიეთ 1-დან 4 ფოტომდე.');
       const newImagePaths = editFiles.map((file, index) => {
@@ -665,7 +695,15 @@
       });
       const images = [...editImages, ...newImagePaths];
       if (!images.length) throw new Error('პროდუქტს მინიმუმ ერთი ფოტო უნდა დარჩეს.');
-      const updated = { ...editingProduct, name, price, description: document.querySelector('#edit-description').value.trim(), images };
+      const updated = {
+        ...editingProduct,
+        name,
+        price,
+        descriptionKa: descriptions.ka,
+        descriptionEn: descriptions.en,
+        description: combineDescriptions(descriptions.ka, descriptions.en),
+        images,
+      };
       const products = productsCache.map(item => item.slug === updated.slug ? updated : item);
       const retainedImages = new Set(products.flatMap(item => item.images || []));
       const files = [
@@ -710,7 +748,9 @@
     const name = document.querySelector('#name').value.trim();
     const category = document.querySelector('#category').value;
     const price = document.querySelector('#price').value.trim();
-    const description = document.querySelector('#description').value.trim();
+    const descriptionKa = document.querySelector('#description-ka').value.trim();
+    const descriptionEn = document.querySelector('#description-en').value.trim();
+    const description = combineDescriptions(descriptionKa, descriptionEn);
     const slug = safeSlug(slugInput.value);
     const token = document.querySelector('#github-token').value.trim();
     if (!token) return setMessage('ჩასვით GitHub token საიტზე ასატვირთად.', 'error');
@@ -744,6 +784,8 @@
       });
       const product = {
         slug, name, category, price, images,
+        descriptionKa,
+        descriptionEn,
         description,
         createdAt: new Date(now).toISOString()
       };

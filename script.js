@@ -2,6 +2,10 @@ const bar = document.getElementById('bar');
 const close = document.getElementById('close');
 const nav = document.getElementById('navbar');
 
+const localeScript = document.createElement('script');
+localeScript.src = 'i18n.js';
+document.head.append(localeScript);
+
 if (nav) {
     const categoriesScript = document.createElement('script');
     categoriesScript.src = 'categories.js';
