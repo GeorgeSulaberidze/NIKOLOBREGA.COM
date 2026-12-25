@@ -64,6 +64,15 @@
     }
     return splitLegacyDescription(product.description || '');
   }
+  function setPageMetadata(page, filePath, title = page.title) {
+    const pageUrl = new URL(filePath, 'https://nikolobrega.com/').href;
+    page.title = title;
+    const canonical = page.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = pageUrl;
+    page.querySelectorAll('meta[property="og:url"]').forEach(meta => { meta.content = pageUrl; });
+    page.querySelectorAll('meta[property="og:title"]').forEach(meta => { meta.content = title; });
+    page.querySelectorAll('meta[name="twitter:title"]').forEach(meta => { meta.content = title; });
+  }
 
   async function optimizeImage(file) {
     if (!window.createImageBitmap || !HTMLCanvasElement.prototype.toBlob) return file;
@@ -209,7 +218,7 @@
     const template = new DOMParser().parseFromString(await response.text(), 'text/html');
     const images = product.images;
     const imageElements = template.querySelectorAll('.small-img');
-    template.title = `${product.name} | NIKOLO BREGA`;
+    setPageMetadata(template, `${product.slug}.html`, `${product.name} | NIKOLO BREGA`);
     const mainImage = template.querySelector('#MainImg');
     mainImage.removeAttribute('src');
     mainImage.dataset.src = images[0] || '';
@@ -287,6 +296,7 @@
       const path = category === 'woodens'
         ? `${category}${pageNumber}.html`
         : `${category}-page-${pageNumber}.html`;
+      setPageMetadata(page, path, `${category} | NIKOLO BREGA`);
       files.push({ path, content: `<!DOCTYPE html>\n${page.documentElement.outerHTML}` });
     }
     return files;
@@ -471,7 +481,7 @@
     if (!Array.from(page.scripts).some(script => /(?:^|\/)catalog\.js(?:\?|$)/i.test(script.getAttribute('src') || ''))) {
       const script = page.createElement('script'); script.src = 'catalog.js'; page.body.append(script);
     }
-    page.title = `${slug} | NIKOLO BREGA`;
+    setPageMetadata(page, `${slug}.html`, `${slug} | NIKOLO BREGA`);
     return `<!doctype html>\n${page.documentElement.outerHTML}`;
   }
 
